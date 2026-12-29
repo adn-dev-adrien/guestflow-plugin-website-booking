@@ -1,0 +1,42 @@
+GuestFlow — Proprietary Licence (source available, all rights reserved)
+
+Copyright (c) 2026 Adrien Jouve. All rights reserved.
+
+1. Scope. This licence applies to every file of this repository, a plugin of
+   GuestFlow (https://github.com/adn-dev-adrien/guestFlow).
+
+2. What is permitted. The source code is published so that it can be read.
+   You may view it, and, only to the extent the GitHub Terms of Service require
+   it for a public repository, fork it within GitHub. Nothing else is granted.
+
+3. What is forbidden. Without the prior written permission of the copyright
+   holder, you may not, in whole or in part:
+   a. use, run, install or host the software, for any purpose, commercial or
+      not, including personal, private, educational or internal use;
+   b. copy, reproduce, modify, adapt, translate or create derivative works;
+   c. distribute, publish, sell, rent, lease, sublicense or otherwise make the
+      software or a derivative available to anyone;
+   d. offer the software, or a service built on it, to third parties, whether
+      paid or free;
+   e. use the code, its structure, its documentation or its specifications to
+      build, train or improve another product or model.
+
+4. No implied licence. Reading, forking within GitHub or downloading the code
+   grants no licence of any kind. Every right not expressly granted in
+   section 2 is reserved.
+
+5. Permission. Any other use requires a separate written licence from the
+   copyright holder: adrien.jouve@adn-dev.fr.
+
+6. Third parties. Third-party dependencies and fonts remain under their own
+   licences.
+
+7. No warranty. The software is provided "as is", without warranty of any kind.
+   In no event shall the copyright holder be liable for any claim, damages or
+   other liability arising from the software or its use.
+
+8. Termination. Any use in breach of this licence terminates every permission
+   automatically and may give rise to legal action.
+
+9. Governing law. This licence is governed by French law. Any dispute falls
+   under the jurisdiction of the competent French courts.
