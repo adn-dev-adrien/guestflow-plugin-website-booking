@@ -1,6 +1,6 @@
 /**
  * Paramètres › Conditions générales — what the website booking adds to the page (slot
- * `terms.settings`, specs/plugins-phase-2-hosts.md rule 25; specs/terms-acceptance-record.md rules
+ * `terms.settings`, specs/plugins-phase-2-hosts.md rule 25; specs/reservations/terms-acceptance-record.md rules
  * 16-18). Rendered twice by the page:
  *
  *   placement="alerts"  the two blocking alerts, at the top: no published version, outdated plugin
