@@ -1,0 +1,1 @@
+- Les détails d’une mise à jour de l’extension WordPress montrent ses propres notes, quand elle est publiée depuis son dépôt.

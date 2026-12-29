@@ -7,8 +7,8 @@
  * copy files into the WordPress container — would mean handing the application root on the host,
  * which is exactly the power the self-update work is removing.
  *
- * Everything served here comes from the hourly release check that already ran: no extra call to
- * GitHub, and no way for this endpoint to point WordPress anywhere but a GitHub release asset.
+ * Everything served here comes from what GuestFlow already read (its hourly release check, the signed
+ * registry index, specs/site/wordpress-connector-repository.md rule 3): no extra call to GitHub, and no way for this endpoint to point WordPress anywhere but a GitHub release asset.
  */
 
 const sdk = require('../../sdk');
@@ -53,9 +53,12 @@ function buildManifest(state) {
     requires: REQUIRES_WP,
     requires_php: REQUIRES_PHP,
     tested: TESTED_WP,
-    last_updated: state.latestPublishedAt || null,
+    last_updated: plugin.publishedAt || state.latestPublishedAt || null,
     sections: {
-      changelog: notesToHtml(updateStateModel.notesForVersion(state, state.latestVersion)),
+      // The connector's own lines when its version carries them; an older GuestFlow hands over none.
+      changelog: notesToHtml(plugin.notes?.length
+        ? plugin.notes.map((n) => ({ title: n.version, items: n.lines }))
+        : updateStateModel.notesForVersion(state, state.latestVersion)),
     },
   };
 }
