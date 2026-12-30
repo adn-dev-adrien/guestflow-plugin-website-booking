@@ -1,7 +1,7 @@
 {
   "id": "website-booking",
   "name": "Réservation depuis le site",
-  "version": "1.18.0",
+  "version": "1.18.1",
   "description": "Le moteur de réservation du site WordPress.",
   "icon": "language",
   "group": "sales-channels",
@@ -13,7 +13,7 @@
   ],
   "requires": [],
   "guestflow": ">=3.10.0",
-  "sdk": "^2.99.0",
+  "sdk": "^2.102.0",
   "changelog": {
     "1.14.1": [
       "Aucun changement visible : les écritures passent par le cœur.",
@@ -266,6 +266,10 @@
     "1.18.0": [
       "Les détails d’une mise à jour de l’extension WordPress montrent ses propres notes, quand elle est publiée depuis son dépôt.",
       "Demande le SDK 2.99.0 de GuestFlow."
+    ],
+    "1.18.1": [
+      "L'interface du plugin est reconstruite avec des outils à jour ; rien ne change à l'écran.",
+      "Demande le SDK 2.102.0 de GuestFlow."
     ]
   }
 }
