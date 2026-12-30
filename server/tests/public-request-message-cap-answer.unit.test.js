@@ -9,6 +9,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+// The site's connector has its own repository: without it these assertions are skipped, by name (specs/plugins/plugin-core-kit.md rule 7).
+const CONNECTOR = path.join(__dirname, '../../../../../integrations/wordpress/guestflow-booking');
+const withoutConnector = fs.existsSync(CONNECTOR) ? false : 'requires wordpress';
+
 require('../../../domains/pricing/utils/reservationHelpers').getTodayIsoDate = () => '2027-01-01';
 const db = require('../../../database');
 require('../settings').termsSettings = () => ({ requireTermsAcceptance: false });
@@ -51,8 +55,8 @@ test('rule 30: an untouched draft carries no messageAdded at all (it is updated,
   assert.equal('messageAdded' in again, false);
 });
 
-test('rule 30: the drawer says nothing about a message on messageAdded false, and never pays a message-only answer', () => {
-  const view = fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', '..', 'integrations', 'wordpress', 'guestflow-booking', 'blocks', 'booking', 'view.js'), 'utf8');
+test('rule 30: the drawer says nothing about a message on messageAdded false, and never pays a message-only answer', { skip: withoutConnector }, () => {
+  const view = fs.readFileSync(path.join(CONNECTOR, 'blocks/booking/view.js'), 'utf8');
   assert.match(view, /var messageOnly = typeof data\.messageAdded === 'boolean';/);
   assert.match(view, /if \(paying && !noQuote && !messageOnly\) \{/);
   assert.match(view, /if \(data\.messageAdded\) sentText = GF\.t\('messageAdded', askedOn\);\n\s*else if \(messageOnly\) sentText = GF\.t\('requestReceived'\);/);

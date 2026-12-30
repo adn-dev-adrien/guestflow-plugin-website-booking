@@ -5,6 +5,13 @@ The `website-booking` plugin of [GuestFlow](https://github.com/adn-dev-adrien/gu
 
 ## Work on it
 
+```
+npm test                                                       # this repository alone, in the core of the latest GuestFlow release
+```
+
+`npm test` needs no GuestFlow checkout; run it before a pull request is merged. For a core not released yet, from a checkout of GuestFlow:
+`npm run plugin:test -- <this clone>`.
+
 From a checkout of GuestFlow, with this repository cloned beside it:
 
 ```
