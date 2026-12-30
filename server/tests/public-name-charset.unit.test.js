@@ -7,6 +7,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+// The site's connector has its own repository: without it these assertions are skipped, by name (specs/plugins/plugin-core-kit.md rule 7).
+const CONNECTOR = path.join(__dirname, '../../../../../integrations/wordpress/guestflow-booking');
+const withoutConnector = fs.existsSync(CONNECTOR) ? false : 'requires wordpress';
+
 const { validateGuest, withFieldMessages } = require('../publicInputValidation');
 const { labels } = require('../../../domains/catalogue/utils/publicLabels');
 const db = require('../../../database');
@@ -136,7 +140,10 @@ test('rule 23 — the form sends no city and no address: they are read by nobody
     .get(res.body.data.requestId);
   assert.ok(!row.city && !row.address && !row.street && !row.postalCode, JSON.stringify(row));
   assert.doesNotMatch(row.notes || '', /script|avenue/);
-  const form = fs.readFileSync(path.join(__dirname, '../../../../../integrations/wordpress/guestflow-booking/blocks/booking/view.js'), 'utf8');
+});
+
+test('rule 23 — the form itself holds no city and no address', { skip: withoutConnector }, () => {
+  const form = fs.readFileSync(path.join(CONNECTOR, 'blocks/booking/view.js'), 'utf8');
   assert.match(form, /guest: \{ firstName: first, lastName: last, email: email, phone: phone \}/);
 });
 
@@ -148,8 +155,8 @@ test('rule 23 — a stored client is never judged: a request by its e-mail neith
   assert.deepEqual({ ...db.prepare('SELECT firstName, lastName FROM clients WHERE id = ?').get(id) }, { firstName: 'Jean_2', lastName: 'SCI 1789' });
 });
 
-test('specs/site/wordpress-plugin.md rule 35 — the site prints the server\'s sentence under the field: nothing to change in the WordPress form', () => {
-  const form = fs.readFileSync(path.join(__dirname, '../../../../../integrations/wordpress/guestflow-booking/blocks/booking/view.js'), 'utf8');
+test('specs/site/wordpress-plugin.md rule 35 — the site prints the server\'s sentence under the field: nothing to change in the WordPress form', { skip: withoutConnector }, () => {
+  const form = fs.readFileSync(path.join(CONNECTOR, 'blocks/booking/view.js'), 'utf8');
   assert.match(form, /'guest\.firstName': 'firstName', 'guest\.lastName': 'lastName'/);
   assert.match(form, /showFieldError\(key, d\.message \|\| fallback\);/);
 });

@@ -64,14 +64,14 @@ test('the public resource carries the flag, in both languages (rule 22)', () => 
 
 // ── The consumer ─────────────────────────────────────────────────────────────
 
-const view = fs.readFileSync(
-  path.join(__dirname, '..', '..', '..', '..', '..', 'integrations', 'wordpress', 'guestflow-booking', 'blocks', 'booking', 'view.js'),
-  'utf8',
-);
+// The site's connector has its own repository: without it these assertions are skipped, by name (specs/plugins/plugin-core-kit.md rule 7).
+const CONNECTOR = path.join(__dirname, '../../../../../integrations/wordpress/guestflow-booking');
+const withoutConnector = fs.existsSync(CONNECTOR) ? false : 'requires wordpress';
+const view = withoutConnector ? '' : fs.readFileSync(path.join(CONNECTOR, 'blocks/booking/view.js'), 'utf8');
 
 // specs/site/wp-booking-widget-redesign.md rule 12 — the cot leaves the supplements list and becomes a
 // stepper that exists only when there is a baby to put in it.
-test('the widget keys the cot on the flag, not on the name alone (rule 12)', () => {
+test('the widget keys the cot on the flag, not on the name alone (rule 12)', { skip: withoutConnector }, () => {
   const start = view.indexOf('var supplements =');
   assert.ok(start > 0, 'the supplements filter was renamed — this test has lost its subject');
   const filter = view.slice(start, view.indexOf('});', start));
@@ -83,7 +83,7 @@ test('the widget keys the cot on the flag, not on the name alone (rule 12)', () 
 
 // specs/site/wp-booking-widget-redesign.md rule 12 again, its other half: the counter — gated on a baby or a child
 // since specs/options/baby-bed-count-independent.md rule 1.
-test('the cot stepper exists only when a baby or a child does (wp-booking-widget-redesign rule 12, baby-bed-count-independent rule 1)', () => {
+test('the cot stepper exists only when a baby or a child does (wp-booking-widget-redesign rule 12, baby-bed-count-independent rule 1)', { skip: withoutConnector }, () => {
   assert.ok(
     /return state\.babies \+ state\.children > 0;/.test(view) && /if \(cotsOffered\(\)\)/.test(view),
     'the baby-beds stepper is no longer gated on the babies and children',
