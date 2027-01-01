@@ -6,6 +6,8 @@ const { bookingRequestLimiter, paymentStartLimiter, paymentStatusLimiter } = sdk
 const ctrl = require('../controllers/publicBookingRequestController');
 const proof = require('../controllers/publicChallengeController');
 const { closedWhenReadOnly } = sdk.coreModule('enforceSubscription');
+const { langOf } = sdk.coreModule('publicHttp');
+const { requireReachableEmail } = require('../emailDomain');
 
 // Online payment for a public devis (specs/public-online-payment.md §3) is the core's provider-neutral
 // money path: it answers while a payment provider plugin is live (specs/plugins-phase-3a-online-payment.md
@@ -18,7 +20,11 @@ const requireOnlinePayment = payCtrl.requireProvider;
 // The proof of work (specs/public-request-abuse-and-grouping.md rules 1-5b): the drawer fetches a
 // challenge as it opens; the request spends it, checked before anything else is read.
 router.get('/challenge', proof.issueChallenge);
-router.post('/', bookingRequestLimiter, closedWhenReadOnly(), proof.requireProof, ctrl.create);
+// The address's domain is looked up after the proof, so a bot pays before it costs a DNS query (specs/site/suspicious-site-requests.md).
+const reachableEmail = requireReachableEmail({
+  field: 'guest.email', read: (body) => body.guest?.email, honeypot: '_hp', langOf, messageKey: 'clientInvalid',
+});
+router.post('/', bookingRequestLimiter, closedWhenReadOnly(), proof.requireProof, reachableEmail, ctrl.create);
 router.post('/:id/pay', paymentStartLimiter, requireOnlinePayment, payCtrl.pay);
 router.get('/:id/status', paymentStatusLimiter, requireOnlinePayment, payCtrl.status);
 
