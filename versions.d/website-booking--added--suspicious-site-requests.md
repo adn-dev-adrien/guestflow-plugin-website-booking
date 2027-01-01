@@ -1,2 +1,0 @@
-- Formulaires du site : une adresse dont le domaine ne reçoit pas de courrier est refusée sous le champ e-mail.
-- Une demande envoyée hors d’un navigateur habituel est notée « À vérifier » sur le devis, sans lien de paiement ni mail automatique (avec le connecteur WordPress à jour).

@@ -1,7 +1,7 @@
 {
   "id": "website-booking",
   "name": "Réservation depuis le site",
-  "version": "1.18.1",
+  "version": "1.19.0",
   "description": "Le moteur de réservation du site WordPress.",
   "icon": "language",
   "group": "sales-channels",
@@ -269,6 +269,11 @@
     ],
     "1.18.1": [
       "L'interface du plugin est reconstruite avec des outils à jour ; rien ne change à l'écran.",
+      "Demande le SDK 2.102.0 de GuestFlow."
+    ],
+    "1.19.0": [
+      "Formulaires du site : une adresse dont le domaine ne reçoit pas de courrier est refusée sous le champ e-mail.",
+      "Une demande envoyée hors d’un navigateur habituel est notée « À vérifier » sur le devis, sans lien de paiement ni mail automatique (avec le connecteur WordPress à jour).",
       "Demande le SDK 2.102.0 de GuestFlow."
     ]
   }
