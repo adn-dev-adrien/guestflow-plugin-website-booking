@@ -42,7 +42,7 @@ const requestStore = require('../requestStore');
 const quoteMail = require('../quoteMail');
 const publicPrepaid = require('../publicPrepaid');
 const publicPromo = require('../publicPromo');
-const { isSetAside, SET_ASIDE_NOTE } = require('../requestTrust');
+const { isSetAside, askedLine, SET_ASIDE_NOTE } = require('../requestTrust');
 const prepaidSources = sdk.coreModule('prepaidSources');
 const promoCodes = sdk.coreModule('promoCodes');
 
@@ -281,7 +281,8 @@ function create(req, res) {
     code: promoCode, engineInput: v.value, buildEngineQuote, visitor, lang, ref: ownRef,
   });
   if (promoCode && !promoJudged.stayDiscount) return refusePromo(res, promoJudged.answer || promoCodes.unavailable(lang));
-  const fingerprint = requestFingerprint(v.value, message, prepaidInput, promoCode);
+  // A request set aside is never applied to an open quote: its own mark keeps the same request from a browser from reading as a double click.
+  const fingerprint = (setAside ? 'aside:' : '') + requestFingerprint(v.value, message, prepaidInput, promoCode);
 
   // Rules 12-16 — the same stay as an open website quote updates that quote instead of creating one.
   if (sameStay) {
@@ -532,7 +533,7 @@ function updateSameStay(req, res, {
   // to change; the next payment retires that link at the provider and mints one at the new price.
   const messageOnly = setAside || Number(sameStay.operatorTouched) === 1 || (Number(sameStay.hasLinks) === 1 && !holdsToken);
   const appendsLeft = (stay ? Number(stay.appendCount || 0) : 0) < MAX_APPENDED_MESSAGES;
-  const note = updateNote(message, identityNote, todayIso, { messageOnly });
+  const note = [updateNote(message, identityNote, todayIso, { messageOnly }), setAside ? askedLine(value) : ''].filter(Boolean).join('\n\n');
   const messageDropped = !appendsLeft;
 
   const persist = db.transaction(() => {

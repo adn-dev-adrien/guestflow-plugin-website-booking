@@ -10,4 +10,12 @@ function isSetAside(req) {
   return site !== undefined && site !== 'same-origin';
 }
 
-module.exports = { isSetAside, SET_ASIDE_NOTE };
+/** What a request set aside asked of a quote it does not change (rule 11), for the operator to apply by hand. */
+function askedLine(value) {
+  const party = [['Adultes', value.adults], ['ados', value.teens], ['enfants', value.children], ['bébés', value.babies]]
+    .map(([label, n]) => `${label} : ${Number(n || 0)}`);
+  const times = [value.checkInTime && `arrivée ${value.checkInTime}`, value.checkOutTime && `départ ${value.checkOutTime}`].filter(Boolean);
+  return `À vérifier, devis non modifié. Demandé : ${[...party, ...times].join(', ')}. Options et codes non repris.`;
+}
+
+module.exports = { isSetAside, askedLine, SET_ASIDE_NOTE };

@@ -77,6 +77,11 @@ test('rule 11: an open untouched devis only gains the message, even when the req
   assert.equal(last().adults, 2);
   assert.equal(last().finalPrice, before.finalPrice);
   assert.match(last().notes, /Message ajouté depuis le site le .*\nRappelez-moi svp/);
+  assert.match(last().notes, /À vérifier, devis non modifié\. Demandé : Adultes : 5, ados : 0/);
+
+  const data = send({ ...s, adults: 5, message: 'Rappelez-moi vite', publicToken: first.publicToken }, 'same-origin');
+  assert.equal(data.updated, true, 'the same request from a browser is applied, not read as a double click');
+  assert.equal(last().adults, 5);
 });
 
 test('rule 11: the same request sent again does not answer the token either', () => {
