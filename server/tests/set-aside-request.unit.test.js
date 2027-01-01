@@ -7,7 +7,6 @@ const assert = require('node:assert/strict');
 const sdk = require('../../sdk');
 
 const db = sdk.coreModule('database');
-sdk.coreModule('reservationHelpers').getTodayIsoDate = () => '2027-01-01';
 require('../settings').termsSettings = () => ({ requireTermsAcceptance: false });
 sdk.coreModule('notificationService').notifyNewSiteDevis = async () => {};
 const quoteMail = require('../quoteMail');
@@ -16,17 +15,18 @@ quoteMail.arm = (id) => armed.push(id);
 const bookingCtl = require('../controllers/publicBookingRequestController');
 const { SET_ASIDE_NOTE } = require('../requestTrust');
 
+const inDays = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 const pid = Number(db.prepare("INSERT INTO properties (name, maxGuests) VALUES ('Gîte', 6)").run().lastInsertRowid);
 db.prepare(`INSERT INTO pricing_rules (propertyId, label, pricePerNight, dateRanges, minNights) VALUES (?, 'An', 100, ?, 1)`)
-  .run(pid, JSON.stringify([{ startDate: '2027-01-01', endDate: '2027-12-31' }]));
+  .run(pid, JSON.stringify([{ startDate: inDays(0), endDate: inDays(120) }]));
 
-let day = 0;
+let day = 30;
 function stay(email) {
   day += 3;
   return {
     propertyId: pid,
-    startDate: new Date(Date.UTC(2027, 7, day)).toISOString().slice(0, 10),
-    endDate: new Date(Date.UTC(2027, 7, day + 2)).toISOString().slice(0, 10),
+    startDate: inDays(day),
+    endDate: inDays(day + 2),
     adults: 2,
     guest: { firstName: 'Marie', lastName: 'Durand', email, phone: '+33612345678' },
   };
