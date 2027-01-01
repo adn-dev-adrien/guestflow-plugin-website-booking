@@ -9,3 +9,6 @@ const os = require('os');
 const path = require('path');
 
 process.env.DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gf-website-booking-')), 'guestflow.db');
+
+// No suite reaches the network: the address check (../emailDomain.js) is told every domain receives mail.
+require('dns').promises.resolveMx = async () => [{ exchange: 'mx.test', priority: 10 }];

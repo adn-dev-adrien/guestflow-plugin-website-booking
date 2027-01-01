@@ -65,4 +65,4 @@ async function create(req, res) {
   return ok(res, { received: true }, 201);
 }
 
-module.exports = { create, emailKeyOf, MAX_PER_EMAIL };
+module.exports = { create, langOfBody, emailKeyOf, MAX_PER_EMAIL };

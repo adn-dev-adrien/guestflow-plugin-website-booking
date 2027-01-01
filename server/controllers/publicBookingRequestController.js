@@ -42,6 +42,7 @@ const requestStore = require('../requestStore');
 const quoteMail = require('../quoteMail');
 const publicPrepaid = require('../publicPrepaid');
 const publicPromo = require('../publicPromo');
+const { isSetAside, askedLine, SET_ASIDE_NOTE } = require('../requestTrust');
 const prepaidSources = sdk.coreModule('prepaidSources');
 const promoCodes = sdk.coreModule('promoCodes');
 
@@ -252,6 +253,7 @@ function create(req, res) {
     return fail(res, 422, 'VALIDATION_FAILED', portionError.message, portionError.details);
   }
 
+  const setAside = isSetAside(req);
   const visitor = req.visitor || {};
   // The code is judged once here, outside the transaction below: a refusal raised inside it would roll back the try the source
   // just counted, and a guessed code would never run out of tries. Nothing is held by this call.
@@ -279,12 +281,13 @@ function create(req, res) {
     code: promoCode, engineInput: v.value, buildEngineQuote, visitor, lang, ref: ownRef,
   });
   if (promoCode && !promoJudged.stayDiscount) return refusePromo(res, promoJudged.answer || promoCodes.unavailable(lang));
-  const fingerprint = requestFingerprint(v.value, message, prepaidInput, promoCode);
+  // A request set aside is never applied to an open quote: its own mark keeps the same request from a browser from reading as a double click.
+  const fingerprint = (setAside ? 'aside:' : '') + requestFingerprint(v.value, message, prepaidInput, promoCode);
 
   // Rules 12-16 — the same stay as an open website quote updates that quote instead of creating one.
   if (sameStay) {
     return updateSameStay(req, res, {
-      sameStay, value: v.value, guest: g.value, message, fingerprint, terms, visitor, prepaidInput, promoCode, promoJudged,
+      sameStay, value: v.value, guest: g.value, message, fingerprint, terms, visitor, prepaidInput, promoCode, promoJudged, setAside,
     });
   }
   // Rule 7 — a per-address cap on NEW quotes; never shared with any other visitor (rule 8).
@@ -342,7 +345,7 @@ function create(req, res) {
       // operator to arrange (specs/site/public-planning-options.md); a per-person one counts portions,
       // already checked against the stay's cap above (specs/site/site-meal-portions.md).
       planningCardAsQuantity: true,
-      notes: [message, identityNote].filter(Boolean).join('\n\n'),
+      notes: [setAside ? SET_ASIDE_NOTE : '', message, identityNote].filter(Boolean).join('\n\n'),
       // The quote PDF reads this column and no other (utils/devisPdf.js), and it becomes the
       // reservation's language at conversion (devisModel.convertToReservation).
       pdfLanguage: lang,
@@ -404,12 +407,12 @@ function create(req, res) {
   // visitor's 201 response.
   Promise.resolve(notificationService.notifyNewSiteDevis(devis.id)).catch(() => {});
   // specs/emails/site-quote-email.md rules 2-3 — the visitor's quote leaves 15 minutes from now, whatever happens meanwhile.
-  quoteMail.arm(devis.id);
+  // specs/site/suspicious-site-requests.md rule 8 — a request set aside arms no mail and answers nothing a payment starts from.
+  if (!setAside) quoteMail.arm(devis.id);
 
   return ok(res, {
-    requestId: devis.id,
     // Capability token the proxy must echo back on /pay + /status for this devis (never guessable).
-    publicToken,
+    ...(setAside ? {} : { requestId: devis.id, publicToken }),
     status: 'pending',
     reference: devis.devisNumber || null,
     propertyId: v.value.propertyId,
@@ -490,9 +493,10 @@ function refusePrepaid(res, req, answer) {
  * - The same request twice (a double click) changes nothing.
  * - The quote's id, number, price and payment token are answered only to a request that carries its
  *   current token (rule 20): knowing a guest's e-mail and dates must never hand anyone their quote.
+ * - A request set aside is message-only and never gets the id or token (specs/site/suspicious-site-requests.md rule 11).
  */
 function updateSameStay(req, res, {
-  sameStay, value, guest, message, fingerprint, terms, visitor, prepaidInput, promoCode, promoJudged,
+  sameStay, value, guest, message, fingerprint, terms, visitor, prepaidInput, promoCode, promoJudged, setAside,
 }) {
   const holdsToken = Boolean(sameStay.publicToken) && tokensMatch(sameStay.publicToken, req.body.publicToken);
   const respond = ({
@@ -509,8 +513,7 @@ function updateSameStay(req, res, {
     // The date the guest first asked, for « Votre demande du <date> a été mise à jour. »
     requestedOn: String(sameStay.createdAt || '').slice(0, 10) || null,
     ...(holdsToken ? {
-      requestId: sameStay.id,
-      publicToken: sameStay.publicToken,
+      ...(setAside ? {} : { requestId: sameStay.id, publicToken: sameStay.publicToken }),
       reference: sameStay.devisNumber || null,
       finalPrice: Number(finalPrice || 0),
       currency: 'EUR',
@@ -528,9 +531,9 @@ function updateSameStay(req, res, {
   // Rule 27 — a payment link on a quote the operator never touched was made by the guest's own
   // drawer (an operator link needs the fiche): for the holder of the token, the quote is still theirs
   // to change; the next payment retires that link at the provider and mints one at the new price.
-  const messageOnly = Number(sameStay.operatorTouched) === 1 || (Number(sameStay.hasLinks) === 1 && !holdsToken);
+  const messageOnly = setAside || Number(sameStay.operatorTouched) === 1 || (Number(sameStay.hasLinks) === 1 && !holdsToken);
   const appendsLeft = (stay ? Number(stay.appendCount || 0) : 0) < MAX_APPENDED_MESSAGES;
-  const note = updateNote(message, identityNote, todayIso, { messageOnly });
+  const note = [updateNote(message, identityNote, todayIso, { messageOnly }), setAside ? askedLine(value) : ''].filter(Boolean).join('\n\n');
   const messageDropped = !appendsLeft;
 
   const persist = db.transaction(() => {
