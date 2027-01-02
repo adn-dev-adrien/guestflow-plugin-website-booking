@@ -88,7 +88,7 @@ request looked unusual.
 15. A booking request is **dropped** when the guest's first name, last name, the two read together (either order), or the
     part of the e-mail address before the `@` holds one of: « pentest », « pen test », « penetration test », « test
     d'intrusion », « test de pénétration », with their usual endings (`pentester`, `pentesting`, `tests`…). Case, accents and
-    separators (`-`, `_`, `.`, apostrophes, digits) do not matter.
+    separators (`-`, `_`, `.`, apostrophes, digits) do not matter, and the words may be joined (`testdintrusion`).
 16. The words are matched whole: « Carpen Testa » passes. « test », « security » or « authorised » alone never drop a
     request: they can be a name. The e-mail's domain and the visitor's message are not read: a guest may work in security.
 17. A dropped request gets the answer of a filled honeypot, `201 { status: 'pending' }`, and nothing is created: no client,

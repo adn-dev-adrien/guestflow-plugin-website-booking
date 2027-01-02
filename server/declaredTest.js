@@ -9,7 +9,7 @@ const sdk = require('../sdk');
 const MAX_READ = 320;
 
 const TEST = 'test(?:s|ers?|eurs?|ing)?';
-const DECLARED = new RegExp(`(?<![^ ])(?:pen ?${TEST}|penetration ${TEST}|${TEST} (?:d intrusion|de penetration))(?![^ ])`);
+const DECLARED = new RegExp(`(?<![^ ])(?:pen ?${TEST}|penetration ?${TEST}|${TEST} ?(?:d ?intrusions?|de ?penetrations?))(?![^ ])`);
 
 // Invisible characters go before the cut: the validation strips them too, so padding with them must not push a word out of reach.
 const visible = (value) => (typeof value === 'string'
@@ -17,7 +17,7 @@ const visible = (value) => (typeof value === 'string'
   : '');
 
 const words = (value) => value.slice(0, MAX_READ)
-  .normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  .normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
   .replace(/\P{L}+/gu, ' ').trim();
 
 function isDeclaredTest(guest) {

@@ -20,7 +20,8 @@ require('dns').promises.resolveMx = async (domain) => {
 const sdk = require('../../sdk');
 
 const db = sdk.coreModule('database');
-require('../settings').termsSettings = () => ({ requireTermsAcceptance: false });
+const stored = new Map([['requireTermsAcceptance', '0'], ['proofEnforcedSince', '2027-01-01T00:00:00Z']]);
+require('../settings').bindStore({ get: (key) => stored.get(key), set: (key, value) => stored.set(key, value) });
 const challenge = require('../challenge');
 const requestStore = require('../requestStore');
 requestStore.countRecent({ windowMs: 1, now: Date.now() });
@@ -88,6 +89,7 @@ test('rule 15: every wording, accent, separator and ending is recognised in a na
     'pentesteur', 'pentesteurs', 'pentest-2027', 'pentest42', 'péntest', 'pen\u200Btest', 'pen\u200Dtest', 'penetration test',
     'Pénétration-Testing', 'penetration tester', "test d'intrusion", 'Test d’intrusion', 'tests d intrusion',
     'test de pénétration', 'tests_de_penetration', 'test.de.penetration',
+    'penetrationtest', 'testdintrusion', 'testdepenetration', "Tests d'intrusions", 'test de pénétrations', 'ｐｅｎｔｅｓｔ',
   ];
   for (const word of words) {
     assert.ok(isDeclaredTest({ firstName: word }), `first name ${word}`);
@@ -123,6 +125,7 @@ test('rule 16: a guest whose domain or message says « pentest » is handled as 
   assert.equal(r.status, 201);
   assert.ok(r.body.data.reference);
   assert.equal(count('reservations'), 1);
+  assert.deepEqual([notified.length, armed.length], [1, 1]);
 });
 
 test('rule 17: a dropped request gets the honeypot answer, creates and sends nothing and touches no open devis', async () => {
@@ -145,7 +148,7 @@ test('rule 17: a dropped request gets the honeypot answer, creates and sends not
 test('rule 18: the proof is still required, no DNS query is made and the hit is not given back', async () => {
   const named = booking({ email: 'pentest@nowhere.test' });
   const noProof = await post(named, '198.51.100.3', { proof: false });
-  assert.notEqual(noProof.status, 201);
+  assert.equal(noProof.status, 403);
   const lookups = asked.length;
   for (let i = 1; i < LIMIT; i += 1) assert.equal((await post(named, '198.51.100.3')).status, 201);
   assert.equal((await post(named, '198.51.100.3')).status, 429);
