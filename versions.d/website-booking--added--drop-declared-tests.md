@@ -1,1 +1,0 @@
-- Les demandes dont le nom ou l’adresse e-mail annonce un test d’intrusion sont ignorées : rien n’est créé ni envoyé.
