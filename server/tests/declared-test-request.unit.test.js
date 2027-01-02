@@ -20,7 +20,11 @@ require('dns').promises.resolveMx = async (domain) => {
 const sdk = require('../../sdk');
 
 const db = sdk.coreModule('database');
-require('../settings').termsSettings = () => ({ requireTermsAcceptance: false });
+const settings = require('../settings');
+settings.termsSettings = () => ({ requireTermsAcceptance: false });
+// The loader's store is not bound here, and the proof is already required, as on a site up to date.
+settings.recordPluginVersion = () => {};
+settings.proofEnforcedSince = () => new Date().toISOString();
 const challenge = require('../challenge');
 const requestStore = require('../requestStore');
 requestStore.countRecent({ windowMs: 1, now: Date.now() });
@@ -134,6 +138,7 @@ test('rule 17: a dropped request gets the honeypot answer, creates and sends not
     armed: armed.length,
   });
   const before = snapshot();
+  assert.equal(before.reservations.length, 1, 'the open devis of rule 16');
   // Same address and stay as the open devis of rule 16.
   const dropped = await post(booking({ lastName: 'Pentest', email: 'zoe@pentest-tools.test' }, { adults: 5 }), '198.51.100.2');
   assert.equal(dropped.status, 201);
@@ -145,7 +150,7 @@ test('rule 17: a dropped request gets the honeypot answer, creates and sends not
 test('rule 18: the proof is still required, no DNS query is made and the hit is not given back', async () => {
   const named = booking({ email: 'pentest@nowhere.test' });
   const noProof = await post(named, '198.51.100.3', { proof: false });
-  assert.notEqual(noProof.status, 201);
+  assert.equal(noProof.status, 403);
   const lookups = asked.length;
   for (let i = 1; i < LIMIT; i += 1) assert.equal((await post(named, '198.51.100.3')).status, 201);
   assert.equal((await post(named, '198.51.100.3')).status, 429);
