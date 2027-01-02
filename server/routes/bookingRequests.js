@@ -8,6 +8,7 @@ const proof = require('../controllers/publicChallengeController');
 const { closedWhenReadOnly } = sdk.coreModule('enforceSubscription');
 const { langOf } = sdk.coreModule('publicHttp');
 const { requireReachableEmail } = require('../emailDomain');
+const { dropDeclaredTest } = require('../declaredTest');
 
 // Online payment for a public devis (specs/public-online-payment.md §3) is the core's provider-neutral
 // money path: it answers while a payment provider plugin is live (specs/plugins-phase-3a-online-payment.md
@@ -24,7 +25,7 @@ router.get('/challenge', proof.issueChallenge);
 const reachableEmail = requireReachableEmail({
   field: 'guest.email', read: (body) => body.guest?.email, honeypot: '_hp', langOf, messageKey: 'clientInvalid',
 });
-router.post('/', bookingRequestLimiter, closedWhenReadOnly(), proof.requireProof, reachableEmail, ctrl.create);
+router.post('/', bookingRequestLimiter, closedWhenReadOnly(), proof.requireProof, dropDeclaredTest, reachableEmail, ctrl.create);
 router.post('/:id/pay', paymentStartLimiter, requireOnlinePayment, payCtrl.pay);
 router.get('/:id/status', paymentStatusLimiter, requireOnlinePayment, payCtrl.status);
 
