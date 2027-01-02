@@ -37,9 +37,8 @@ test('rule 26: the sentence is written by the server, in the language of the pag
 
 test('rule 26: GET /properties/:id carries the sentence', () => {
   const { getProperty } = require('../controllers/publicCatalogController');
-  const { fakeRes } = require('../../../tests/fakeRes');
   const read = (id, lang) => {
-    const res = fakeRes();
+    const res = { set() { return this; }, status() { return this; }, json(body) { this.body = body; return this; } };
     getProperty({ params: { id: String(id) }, query: { lang }, headers: {}, get: () => undefined }, res);
     return res.body.data.bedLinenNote;
   };
