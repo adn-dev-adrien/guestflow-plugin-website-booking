@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Implemented (part C: Draft, 2027-01-02) |
+| **Status** | Implemented |
 | **Branch** | `feature/suspicious-site-requests` |
 | **Created** | 2027-01-01 |
 | **Author** | Adrien |
@@ -166,7 +166,7 @@ No schema change, no migration. The devis keeps its mark in its notes.
 - [x] `set-aside-request.unit.test.js` — `missing` and `cross-site` set aside, `same-origin` and no header not; no token, no
   id, no mail armed, note first; an open devis left unchanged with the message added (rules 7-12).
 
-- [ ] `declared-test-request.unit.test.js` — each wording, accents, separators and endings dropped; « Carpen Testa », « Test »,
+- [x] `declared-test-request.unit.test.js` — each wording, accents, separators and endings dropped; « Carpen Testa », « Test »,
   a security company's domain and a message saying « pentest » accepted; nothing created nor notified, no DNS query, the hit
   spent, the log line without personal data (rules 15-19).
 
