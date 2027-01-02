@@ -1,7 +1,7 @@
 {
   "id": "website-booking",
   "name": "Réservation depuis le site",
-  "version": "1.20.0",
+  "version": "1.21.0",
   "description": "Le moteur de réservation du site WordPress.",
   "icon": "language",
   "group": "sales-channels",
@@ -278,6 +278,10 @@
     ],
     "1.20.0": [
       "Le tunnel de réservation du site peut dire « Linge de lit compris » quand le linge de lit est offert avec le logement.",
+      "Demande le SDK 2.102.0 de GuestFlow."
+    ],
+    "1.21.0": [
+      "Les demandes dont le nom ou l’adresse e-mail annonce un test d’intrusion sont ignorées : rien n’est créé ni envoyé.",
       "Demande le SDK 2.102.0 de GuestFlow."
     ]
   }
