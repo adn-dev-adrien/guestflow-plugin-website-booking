@@ -20,7 +20,7 @@ require('dns').promises.resolveMx = async (domain) => {
 const sdk = require('../../sdk');
 
 const db = sdk.coreModule('database');
-const stored = new Map([['requireTermsAcceptance', '0'], ['proofEnforcedSince', '2027-01-01T00:00:00Z']]);
+const stored = new Map([['requireTermsAcceptance', '0'], ['proofEnforcedSince', new Date().toISOString()]]);
 require('../settings').bindStore({ get: (key) => stored.get(key), set: (key, value) => stored.set(key, value) });
 const challenge = require('../challenge');
 const requestStore = require('../requestStore');
