@@ -24,6 +24,8 @@ node scripts/publish-plugin.mjs publish website-booking --repo <this clone> --ke
 Edit this clone, not the laid copy. A change comes with a note `versions.d/website-booking--<added|changed|fixed|removed>--<slug>.md`: French
 bullets, shown to the operator when they update. The version is set by `prepare`, never by hand.
 
+Specs: [specs/INDEX.md](specs/INDEX.md). A change that moves a behaviour updates its spec here, in the same pull request.
+
 Specification: `specs/plugins/plugin-repositories.md` in GuestFlow. The history before the first commit is there too.
 
 Licence: source available, all rights reserved ([LICENSE](LICENSE)).
