@@ -182,8 +182,8 @@ or **[CREATE]** (genuinely new logic).
     2026-10-27 audit). An option id is accepted only if `GET /properties/:id/options` lists it:
     applicable to the property, not an offered default, client-visible (`displayToClient`), and not
     sold at a negative price — anything else is `422 VALIDATION_FAILED` (`optionUnavailable`). The
-    admin API refuses a negative option price outright (`POST`/`PUT /api/options`, `400`
-    « Le prix d’une option ne peut pas être négatif. »): a reduction is a price adjustment or a
+    admin API refuses a negative option price outright (`POST`/`PUT /api/options`, `422
+    VALIDATION_FAILED`, « Positif ou nul » on the `price` field): a reduction is a price adjustment or a
     refund ([reservation-refunds.md](https://github.com/adn-dev-adrien/guestFlow/blob/master/specs/payments/reservation-refunds.md)), never an option.
 16. **One line per option or resource** (fixed at the 2026-10-27 audit). The same `optionId` or
     `resourceId` twice in one stay is `422 VALIDATION_FAILED` (`details` names the repeated line);
