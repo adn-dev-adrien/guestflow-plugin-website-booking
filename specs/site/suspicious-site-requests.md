@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Implemented |
+| **Status** | Implemented (part C: Draft, 2027-01-02) |
 | **Branch** | `feature/suspicious-site-requests` |
 | **Created** | 2027-01-01 |
 | **Author** | Adrien |
@@ -83,7 +83,22 @@ request looked unusual.
     unchanged.
     > **Sans test** — no code added: the limits and the proof of work keep their own suites.
 
+### C. A request that names itself a test
+
+15. A booking request is **dropped** when the guest's first name, last name, the two read together (either order), or the
+    part of the e-mail address before the `@` holds one of: « pentest », « pen test », « penetration test », « test
+    d'intrusion », « test de pénétration », with their usual endings (`pentester`, `pentesting`, `tests`…). Case, accents and
+    separators (`-`, `_`, `.`, apostrophes, digits) do not matter.
+16. The words are matched whole: « Carpen Testa » passes. « test », « security » or « authorised » alone never drop a
+    request: they can be a name. The e-mail's domain and the visitor's message are not read: a guest may work in security.
+17. A dropped request gets the answer of a filled honeypot, `201 { status: 'pending' }`, and nothing is created: no client,
+    devis, number, payment link, mail, notification or push. An existing devis is not touched.
+18. The check runs after the limits and the proof of work, and before the DNS lookup of part A: the sender pays as for any
+    request, and the hit is not given back.
+19. The server log gets one line per dropped request, saying only that it happened, with no name nor address.
+
 **Edge cases:**
+- A tester who uses an ordinary name → not dropped; parts A and B still apply.
 - A guest on an old iPhone (Safari before 16.4) → their request is set aside: they get the confirmation, the operator gets
   the request, and only the automatic mail and online payment are missing.
 - A gift voucher or promo code typed in a request set aside → held on the devis as today. The voucher's hold lapses after
@@ -106,7 +121,8 @@ laid in this repository by `node scripts/fetch-plugins.mjs`.
 |---|---|---|---|
 | plugin | `server/src/plugins/website-booking/emailDomain.js` | C | `createEmailDomainCheck({ resolveMx, now })` → `unreachable(email)`: the lookup, its 2 s limit and its one-hour memory (rules 1, 2, 4). No database. |
 | plugin | `server/src/plugins/website-booking/requestTrust.js` | C | `isSetAside(req)` from the relayed header (rule 7) and the sentence put in the notes (rule 8). Pure. |
-| plugin routes | `server/src/plugins/website-booking/routes/bookingRequests.js` | T | The address check as a middleware, after the proof and before the controller, which stays synchronous. |
+| plugin | `server/src/plugins/website-booking/declaredTest.js` | C | `isDeclaredTest(guest)` (rules 15-16, pure) and the middleware that answers and logs (rules 17-19). |
+| plugin routes | `server/src/plugins/website-booking/routes/bookingRequests.js` | T | Mounts the part C middleware between the proof and the address check. The address check as a middleware, after the proof and before the controller, which stays synchronous. |
 | plugin routes | `server/src/plugins/website-booking/routes/contactMessages.js` | T | The same middleware. |
 | plugin controller | `server/src/plugins/website-booking/controllers/publicBookingRequestController.js` | T | Notes, mail not armed, answer without token nor id (rule 8); message only on an existing devis (rule 11). |
 
@@ -150,6 +166,10 @@ No schema change, no migration. The devis keeps its mark in its notes.
 - [x] `set-aside-request.unit.test.js` — `missing` and `cross-site` set aside, `same-origin` and no header not; no token, no
   id, no mail armed, note first; an open devis left unchanged with the message added (rules 7-12).
 
+- [ ] `declared-test-request.unit.test.js` — each wording, accents, separators and endings dropped; « Carpen Testa », « Test »,
+  a security company's domain and a message saying « pentest » accepted; nothing created nor notified, no DNS query, the hit
+  spent, the log line without personal data (rules 15-19).
+
 ### Connector test (in the connector's repository)
 - [x] The header carries a known value as is, and `missing` for none or an unknown one (rule 6).
 
@@ -166,6 +186,7 @@ No schema change, no migration. The devis keeps its mark in its notes.
 - The nordic bath and gift voucher forms: they create a paid order, not a devis. To be considered if a tester uses them.
 - Blocking addresses, countries or hosting providers in GuestFlow: a guest on a VPN would be refused.
 - A third-party captcha (refused on 2026-10-27).
+- Dropping a contact message that names itself a test: it creates nothing.
 - Reading the message for words such as « test »: a guest may write them.
 
 ## 9. Open questions
@@ -177,3 +198,8 @@ None.
 - Q1: Does the operator's notification e-mail also say « À vérifier » in its subject? → No: the devis notes say it, and no
   GuestFlow release is needed.
 - Q2: Is a request set aside, or only marked? → Set aside (rule 8).
+
+### Resolved (2027-01-02, Adrien)
+
+- Q3: A second request named « pentest » arrived, set aside by part B. Dropped silently, refused with a message, or set
+  aside? → Dropped silently (part C).
