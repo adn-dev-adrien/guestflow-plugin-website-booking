@@ -34,3 +34,17 @@ test('rule 26: the sentence is written by the server, in the language of the pag
   assert.equal(toPublicPropertyDetail(row, 'en', { bedLinenIncluded: true }).bedLinenNote, 'Bed linen included');
   assert.equal(toPublicPropertyDetail(row).bedLinenNote, null);
 });
+
+test('rule 26: GET /properties/:id carries the sentence', () => {
+  const { getProperty } = require('../controllers/publicCatalogController');
+  const { fakeRes } = require('../../../tests/fakeRes');
+  const read = (id, lang) => {
+    const res = fakeRes();
+    getProperty({ params: { id: String(id) }, query: { lang }, headers: {}, get: () => undefined }, res);
+    return res.body.data.bedLinenNote;
+  };
+  const included = property({ offered: 1 }).id;
+  assert.equal(read(included, 'fr'), 'Linge de lit compris');
+  assert.equal(read(included, 'en'), 'Bed linen included');
+  assert.equal(read(property().id, 'fr'), null);
+});
