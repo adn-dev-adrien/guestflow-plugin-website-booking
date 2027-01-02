@@ -1,1 +1,0 @@
-- Le tunnel de réservation du site peut dire « Linge de lit compris » quand le linge de lit est offert avec le logement.
