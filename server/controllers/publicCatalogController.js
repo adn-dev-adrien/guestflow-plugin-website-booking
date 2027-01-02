@@ -24,7 +24,7 @@ const {
 } = require('../publicProjections');
 const { ok, failT, langOf } = sdk.coreModule('publicHttp');
 const translationResolver = sdk.coreModule('translationResolver');
-const { publicSelectableOptions } = require('../publicSelectableOptions');
+const { publicSelectableOptions, bedLinenIncluded } = require('../publicSelectableOptions');
 const { groupOptionsByCategory } = sdk.coreModule('optionGrouping');
 
 function todayIso() {
@@ -45,7 +45,7 @@ function getProperty(req, res) {
   // side-effect-free reader instead of getByIdWithDetails (which seeds default timed options).
   const property = propertiesModel.getByIdPublicReadOnly(Number(req.params.id));
   if (!property) return failT(res, req, 404, 'PROPERTY_NOT_FOUND', 'propertyNotFound');
-  return ok(res, toPublicPropertyDetail(property, langOf(req)));
+  return ok(res, toPublicPropertyDetail(property, langOf(req), { bedLinenIncluded: bedLinenIncluded(db, property) }));
 }
 
 /** Public catalog ordering: cheapest first (ties keep the model's order via a stable sort). */

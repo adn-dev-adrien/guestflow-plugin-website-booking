@@ -25,6 +25,19 @@ function offeredDefaultOptionIds(db, propertyId) {
 }
 
 /**
+ * Whether the bed linen is included in the property's price (specs/site/public-api.md rule 26), read as the guest e-mails read it:
+ * the owner's answer on the property wins, else the offered « Linge de lit » default; a fact still pending says nothing.
+ */
+function bedLinenIncluded(db, property) {
+  if (String(property.pendingFacts || '').split(',').some((fact) => fact.trim() === 'linen')) return false;
+  if (property.bedLinenProvided != null) return Number(property.bedLinenProvided) === 1;
+  return Boolean(db.prepare(`
+    SELECT 1 FROM read_property_option_defaults d JOIN read_options o ON o.id = d.optionId
+    WHERE d.propertyId = ? AND o.autoOptionType = 'bed_linen' AND d.offered = 1 LIMIT 1
+  `).get(Number(property.id)));
+}
+
+/**
  * Model rows (unprojected) of the options a visitor may pick, in the model's order. The caller hands
  * in its own `db` and `optionsModel`, the ones it reached through the SDK.
  */
@@ -53,4 +66,4 @@ function dropInsuranceFromArrivalDay(value, { optionsModel, todayIso }) {
   if (option) value.options = (value.options || []).filter((line) => Number(line.optionId) !== Number(option.id));
 }
 
-module.exports = { publicSelectableOptions, dropInsuranceFromArrivalDay };
+module.exports = { publicSelectableOptions, bedLinenIncluded, dropInsuranceFromArrivalDay };

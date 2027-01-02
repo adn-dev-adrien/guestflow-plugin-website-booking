@@ -301,6 +301,10 @@ or **[CREATE]** (genuinely new logic).
     copied from a page used to read « Numéro de téléphone invalide. » under digits that looked right. A line break, a
     letter or a slash is still `phoneInvalid`; format characters alone are `required`. Covered by
     `plugins/website-booking/tests/public-phone-pasted.unit.test.js`.
+26. **The property detail says when the bed linen is included** (2027-01-02). `bedLinenNote` is the sentence the site prints
+    (« Linge de lit compris » / « Bed linen included »), `null` otherwise. Same reading as the guest e-mails: the owner's answer on
+    the property (`bedLinenProvided`) wins; without one, « Linge de lit » offered by default says yes; a linen fact still pending
+    (`pendingFacts`) says nothing. An offered default leaves the selectable options, so nothing else told the visitor.
 
 **Edge cases:**
 
@@ -440,7 +444,8 @@ HTTP codes used: `200`, `201`, `401 UNAUTHENTICATED`, `404 PROPERTY_NOT_FOUND`,
     "singleBeds": 1, "doubleBeds": 2,
     "basePriceIncludedGuests": 2, "extraGuestPrice": 25,
     "defaultCheckIn": "15:00", "defaultCheckOut": "10:00",
-    "fromPricePerNight": 120
+    "fromPricePerNight": 120,
+    "bedLinenNote": "Linge de lit compris"
   }
 }
 ```
