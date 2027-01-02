@@ -52,7 +52,7 @@ function toPublicProperty(row, lang = 'fr') {
  * property's active pricing rules. `pricingRules` is the array attached by
  * propertiesModel.getByIdWithDetails. NO image/document URLs (Q7).
  */
-function toPublicPropertyDetail(row, lang = 'fr') {
+function toPublicPropertyDetail(row, lang = 'fr', { bedLinenIncluded = false } = {}) {
   if (!row) return null;
   const nightly = (row.pricingRules || [])
     .map((r) => Number(r.pricePerNight))
@@ -62,6 +62,8 @@ function toPublicPropertyDetail(row, lang = 'fr') {
     ...toPublicProperty(row, lang),
     extraGuestPrice: Number(row.extraGuestPrice || 0),
     fromPricePerNight,
+    // Rule 26: the sentence is written here, the site prints it as is.
+    bedLinenNote: bedLinenIncluded ? (normalisePublicLang(lang) === 'en' ? 'Bed linen included' : 'Linge de lit compris') : null,
   };
 }
 
